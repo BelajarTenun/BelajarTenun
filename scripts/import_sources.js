@@ -3,6 +3,7 @@
 // Kolom CSV (baris pertama = header): path,url,title,channel,tradition,region,loomType,technique,viewpoint,license,notes
 //   path     : berkas video lokal (boleh kosong bila hanya mencatat URL)
 //   license  : riset_internal | cc_by | izin_tertulis | milik_sendiri
+import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { createSource, attachVideo } from '../lib/sources.js';
@@ -22,7 +23,7 @@ export function parseCsv(text) {
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2];
   if (!file) { console.error('Pemakaian: node scripts/import_sources.js daftar.csv [--analyze]'); process.exit(1); }
   const rows = parseCsv(await readFile(file, 'utf8'));

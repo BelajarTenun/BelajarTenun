@@ -5,6 +5,7 @@
 // Lisensi DIPERIKSA ULANG dari Commons saat impor; hanya CC BY / CC BY-SA / CC0 / domain publik yang diberi
 // status "cc_by" (boleh analisis, demo dengan atribusi, latih model). Lisensi lain dilewati.
 // Video ogv/mpg dikonversi ke mp4 (ffmpeg). Duplikat (hash sama) ditolak oleh lib/sources.js.
+import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -52,7 +53,7 @@ async function commonsInfo(titles) {
   throw new Error('Commons terus menolak (429)');
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dry = process.argv.includes('--dry-run');
   const already = new Set((await listSources()).map((s) => s.url));
   let ok = 0, skip = 0;

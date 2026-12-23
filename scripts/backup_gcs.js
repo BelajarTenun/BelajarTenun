@@ -4,6 +4,7 @@
 // Butuh BACKUP_GCS_BUCKET dan service account dengan peran Storage Object Creator pada bucket itu.
 // Retensi diatur dengan lifecycle rule di bucket (mis. hapus setelah 30 hari), bukan oleh skrip ini.
 // Pulihkan:  gsutil cp gs://<bucket>/backup/<berkas>.tar.gz . && tar -xzf <berkas>.tar.gz -C <DATA_DIR>
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { config } from '../lib/config.js';
@@ -29,7 +30,7 @@ export async function backupOnce({ dataDir = config.dataDir, fetchImpl = fetch, 
   return { name, bytes: Number(obj.size), at: new Date().toISOString() };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const loop = process.argv.includes('--loop');
   do {
     try { console.log('backup ok', await backupOnce()); } catch (e) { console.error('backup GAGAL:', e.message); if (!loop) process.exit(1); }

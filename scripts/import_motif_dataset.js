@@ -3,6 +3,7 @@
 //   node scripts/import_motif_dataset.js motif.csv --dataset "Nama dataset" --license "CC BY 4.0" --url https://…
 // Kolom CSV yang dikenali (huruf besar/kecil bebas): motif|nama_motif|motif_name, kategori|category,
 //   provinsi|province|daerah|region, makna|meaning|philosophy|filosofi, teknik|technique
+import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { parseCsv } from './import_sources.js';
 import { loadKnowledge, saveKnowledge } from '../lib/knowledge.js';
@@ -30,7 +31,7 @@ export function motifEntries(rows, { dataset, license, url }) {
   return [...out.values()];
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2];
   const dataset = arg('dataset');
   if (!file || !dataset) { console.error('Pemakaian: node scripts/import_motif_dataset.js motif.csv --dataset "Nama" --license "…" --url https://…'); process.exit(1); }

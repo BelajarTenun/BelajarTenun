@@ -1,6 +1,7 @@
 // BelajarTenun – server (tanpa dependency, Node >= 20).
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
-import { extname, normalize } from 'node:path';
+import { extname, posix } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { config, ROOT } from './lib/config.js';
@@ -481,9 +482,13 @@ export const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'Tidak ditemukan' });
     if (url.pathname.startsWith('/recordings/')) return await serveRecording(req, res, url.pathname);
     if (url.pathname.startsWith('/media/modules/')) return await serveModuleMedia(res, url.pathname);
-    const file = normalize(url.pathname === '/' ? '/index.html' : url.pathname).replace(/^(\.\.[/\\])+/, '');
+    // posix: path URL selalu '/', juga di Windows
+    const file = posix.normalize(url.pathname === '/' ? '/index.html' : url.pathname);
+    // ':' di Windows membuka stream NTFS (admin.html::$DATA) dan bisa melewati kunci halaman tim
+    if (file.includes(':')) return res.writeHead(404).end('Not found');
     // Halaman Ruang tim dikunci di server: pemula & tamu tidak pernah menerima HTML-nya.
-    const need = TEAM_PAGES[file.replace(/^\//, '')];
+    // huruf besar & titik di akhir tetap membuka file yang sama di Windows/macOS
+    const need = TEAM_PAGES[file.replace(/^\/+/, '').replace(/\.+$/, '').toLowerCase()];
     if (need) {
       const user = await auth.currentUser(req);
       if (!user || !(need.includes(user.role) || user.role === 'admin')) {
@@ -506,7 +511,7 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await seedDataDir();
   await applyRetention().catch(() => {});
   server.listen(config.port, () => {
