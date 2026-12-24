@@ -1091,7 +1091,7 @@ KIT.hd = o => {
     // kamera 3D: bergerak pelan terus (napas) + mengikuti gulir
     uOff.value.set(Math.sin(t * .31) * .006 + (e - .5) * .03, Math.cos(t * .23) * .004 + (e - .5) * .012);
     const asp = ASP, th = Math.tan(THREE.MathUtils.degToRad(20));
-    const d = Math.min(PH / (2 * th), PW / (2 * th * Math.min(asp, WIDE))) * .97 * (1 - (.03 + e * .05));
+    const d = Math.min(PH / (2 * th), PW / (2 * th * Math.min(asp, WIDE))) * .97 * (1 - (.015 + e * .03));
     const alpha = asp > WIDE ? FEATHER : null; mat.uniforms.alphaMap.value = alpha; mat.uniforms.uA.value = alpha ? 1 : 0; mat.transparent = !!alpha;
     cam.aspect = asp; cam.updateProjectionMatrix(); cam.position.set(0, 0, d); cam.lookAt(0, 0, 0);
     lays.forEach(l => {
