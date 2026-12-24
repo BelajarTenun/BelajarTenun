@@ -55,7 +55,7 @@ const M = [
   ['sakura', 'Sakura', 'Morotai, persahabatan dengan Jepang'],
   ['bunga-nenek-jaenab', 'Bunga Nenek Jaenab', 'Bunga dari kain tua leluhur'],
 ];
-const SOON = new Set(['borero', 'burung-bidadari']);
+const SOON = new Set();
 const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 document.getElementById('grid').innerHTML = M.map(([slug, name, line, img]) =>
   `<a class="card" href="${slug}/index.html"><div class="pic" style="background-image:url('${img || slug + '/kain.jpg'}')">` +
