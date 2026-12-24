@@ -902,7 +902,7 @@ KIT.petals = o => {
   const n = 260, inst = new THREE.InstancedMesh(new THREE.CircleGeometry(.08, 8).scale(1, .6, 1), new THREE.MeshBasicMaterial({color: 0xffd8e0, side: THREE.DoubleSide, transparent: true, opacity: .92}), n);
   inst.frustumCulled = false; scene.add(inst);
   const P = Array.from({length: n}, () => ({x: (Math.random() - .5) * 8, y: Math.random() * 10, z: (Math.random() - .5) * 3, r: Math.random() * 6, s: .5 + Math.random()}));
-  const flower = drawLines(SHAPES.sakura, .07, 0xffe0ea); flower.scale.setScalar(1.3); flower.position.y = .7; scene.add(flower);
+  const flower = drawLines(SHAPES[o.shape || 'sakura'], .07, 0xffe0ea); flower.scale.setScalar(1.3); flower.position.y = .7; scene.add(flower);
   const lab = o.text ? textMesh(o.text, .4, '#fff0f4') : null; if (lab) { lab.position.set(0, -1.4, .2); scene.add(lab); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V3(1, 1, 1), V = V3();
   return {scene, cam, update(p, t) {
