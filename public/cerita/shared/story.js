@@ -123,7 +123,7 @@ function plateStage(file, frames = 1) {
   const tex = load(file.includes('/') ? file : `../jodati/plates/${file}`); tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   // frames > 1: lembar sprite 4 kolom hasil render Blender; dua frame bertetangga dicampur halus
   const mat = frames > 1 ? new THREE.ShaderMaterial({
-    uniforms: {map: {value: tex}, uF: {value: 0}, uN: {value: frames}, uC: {value: 4}, uR: {value: Math.ceil(frames / 4)}, alphaMap: {value: null}, uA: {value: 0}},
+    uniforms: {map: {value: tex}, uF: {value: 0}, uN: {value: frames}, uC: {value: frames > 16 ? 8 : 4}, uR: {value: Math.ceil(frames / (frames > 16 ? 8 : 4))}, alphaMap: {value: null}, uA: {value: 0}},
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform sampler2D map, alphaMap; uniform float uF, uN, uC, uR, uA; varying vec2 vUv;
       vec2 cell(float i){ return vec2((mod(i, uC) + vUv.x) / uC, 1. - (floor(i / uC) + 1. - vUv.y) / uR); }
@@ -1031,7 +1031,10 @@ KIT.plate = o => {
     st.scene.add(pt); fx.push(pt); });
   const anim = nf > 1, [x0, x1] = o.panX || [0, 0], [y0, y1] = o.panY || (anim ? [0, 0] : [-.3, .3]), push = o.push ?? (anim ? .03 : .12);
   st.update = (p, t) => { const k = ease(p); st.push = .02 + k * push;
-    if (anim) st.mat.uniforms.uF.value = seg(p, .08, .92) * (nf - 1); st.panX = lerp(x0, x1, k); st.panY = lerp(y0, y1, k); st.frame();
+    if (anim) { // frame mengejar posisi gulir dengan halus (tidak meloncat)
+      const tgt = seg(p, .08, .92) * (nf - 1), now = performance.now(), dt = Math.min(.1, (now - (st.lt || now)) / 1000); st.lt = now;
+      st.f = st.f === undefined ? tgt : st.f + (tgt - st.f) * (1 - Math.exp(-dt * 6));
+      st.mat.uniforms.uF.value = st.f; } st.panX = lerp(x0, x1, k); st.panY = lerp(y0, y1, k); st.frame();
     fx.forEach(f => { f.material.uniforms.uTime.value = t; }); };
   return st;
 };
