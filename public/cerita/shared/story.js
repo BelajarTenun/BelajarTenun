@@ -117,19 +117,29 @@ const FEATHER = (() => {
   g.addColorStop(0, '#000'); g.addColorStop(.14, '#fff'); g.addColorStop(.86, '#fff'); g.addColorStop(1, '#000');
   x.fillStyle = g; x.fillRect(0, 0, 256, 4); return new THREE.CanvasTexture(c);
 })();
-function plateStage(file) {
+function plateStage(file, frames = 1) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0907);
   const cam = new THREE.PerspectiveCamera(40, 1, .05, 100);
-  const tex = load(file.includes('/') ? file : `../jodati/plates/${file}`); tex.minFilter = THREE.LinearFilter;
-  const mat = new THREE.MeshBasicMaterial({map: tex});
+  const tex = load(file.includes('/') ? file : `../jodati/plates/${file}`); tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  // frames > 1: lembar sprite 4 kolom hasil render Blender; dua frame bertetangga dicampur halus
+  const mat = frames > 1 ? new THREE.ShaderMaterial({
+    uniforms: {map: {value: tex}, uF: {value: 0}, uN: {value: frames}, uC: {value: 4}, uR: {value: Math.ceil(frames / 4)}, alphaMap: {value: null}, uA: {value: 0}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D map, alphaMap; uniform float uF, uN, uC, uR, uA; varying vec2 vUv;
+      vec2 cell(float i){ return vec2((mod(i, uC) + vUv.x) / uC, 1. - (floor(i / uC) + 1. - vUv.y) / uR); }
+      void main(){ float f = clamp(uF, 0., uN - 1.), i = floor(f), k = f - i;
+        vec3 c = mix(texture2D(map, cell(i)).rgb, texture2D(map, cell(min(i + 1., uN - 1.))).rgb, k);
+        float a = uA > .5 ? texture2D(alphaMap, vUv).g : 1.; gl_FragColor = vec4(c, a); }`
+  }) : new THREE.MeshBasicMaterial({map: tex});
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat));
   const toLocal = a => a ? V3((a[0] - .5) * PW, (.5 - a[1]) * PH, 0) : V3(0, 0, 0);
-  const st = {scene, cam, toLocal, push: 0, panX: 0, panY: 0, fx: 0, fy: 0};
+  const st = {scene, cam, toLocal, mat, push: 0, panX: 0, panY: 0, fx: 0, fy: 0};
   st.frame = () => {
     const asp = ASP, th = Math.tan(THREE.MathUtils.degToRad(20));
     const d = Math.min(PH / (2 * th), PW / (2 * th * Math.min(asp, WIDE))) * .97 * (1 - st.push);
     const alpha = asp > WIDE ? FEATHER : null;
-    if (mat.alphaMap !== alpha) { mat.alphaMap = alpha; mat.transparent = !!alpha; mat.needsUpdate = true; }
+    if (mat.uniforms) { mat.uniforms.alphaMap.value = alpha; mat.uniforms.uA.value = alpha ? 1 : 0; mat.transparent = !!alpha; }
+    else if (mat.alphaMap !== alpha) { mat.alphaMap = alpha; mat.transparent = !!alpha; mat.needsUpdate = true; }
     const visH = 2 * d * th, visW = visH * asp;
     const mx = Math.max(0, (PW - visW) / 2), my = Math.max(0, (PH - visH) / 2);
     cam.aspect = asp; cam.updateProjectionMatrix();
@@ -1014,13 +1024,14 @@ const FX = {
   fireflies: [0xd8ff8a, 70, 1.8, .05, 1], bubbles: [0xd8f6ff, 120, 1.6, .45, .6], stars: [0xffffff, 160, 1, 0, 1],
   gold: [0xf1cf6b, 120, 1.6, .12, .8], mist: [0xe8f0f0, 40, 9, .02, .2], spray: [0xffffff, 120, 1.3, .3, .5], smoke: [0xb0b0b0, 40, 8, .2, .1]};
 KIT.plate = o => {
-  const st = plateStage(`plates/${o.file}.jpg?v=${o.v || 1}`), fx = [];
+  const nf = o.frames || STORY.frames || 1, st = plateStage(`plates/${o.file}.jpg?v=${o.v || STORY.v || 1}`, nf), fx = [];
   (o.fx || []).forEach(k => { const [c, n, sz, rise, tw] = FX[k];
     const box = k === 'stars' ? [PW, PH * .45, .2, 0, PH * .25, .2] : k === 'mist' ? [PW * 1.3, PH * .4, .5, 0, -PH * .1, .3] : [PW, PH, 1, 0, 0, .5];
     const pt = particles(n, box, c, sz, {rise, twinkle: tw}); if (k === 'mist' || k === 'smoke') pt.material.uniforms.uOp.value = .25;
     st.scene.add(pt); fx.push(pt); });
-  const [x0, x1] = o.panX || [0, 0], [y0, y1] = o.panY || [-.3, .3], push = o.push ?? .12;
-  st.update = (p, t) => { const k = ease(p); st.push = .02 + k * push; st.panX = lerp(x0, x1, k); st.panY = lerp(y0, y1, k); st.frame();
+  const anim = nf > 1, [x0, x1] = o.panX || [0, 0], [y0, y1] = o.panY || (anim ? [0, 0] : [-.3, .3]), push = o.push ?? (anim ? .03 : .12);
+  st.update = (p, t) => { const k = ease(p); st.push = .02 + k * push;
+    if (anim) st.mat.uniforms.uF.value = seg(p, .08, .92) * (nf - 1); st.panX = lerp(x0, x1, k); st.panY = lerp(y0, y1, k); st.frame();
     fx.forEach(f => { f.material.uniforms.uTime.value = t; }); };
   return st;
 };
