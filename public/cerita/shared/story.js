@@ -1024,6 +1024,7 @@ const FX = {
   fireflies: [0xd8ff8a, 70, 1.8, .05, 1], bubbles: [0xd8f6ff, 120, 1.6, .45, .6], stars: [0xffffff, 160, 1, 0, 1],
   gold: [0xf1cf6b, 120, 1.6, .12, .8], mist: [0xe8f0f0, 40, 9, .02, .2], spray: [0xffffff, 120, 1.3, .3, .5], smoke: [0xb0b0b0, 40, 8, .2, .1]};
 KIT.plate = o => {
+  if (STORY.hd) return KIT.hd(o);
   const nf = o.frames || STORY.frames || 1, st = plateStage(`plates/${o.file}.jpg?v=${o.v || STORY.v || 1}`, nf), fx = [];
   (o.fx || []).forEach(k => { const [c, n, sz, rise, tw] = FX[k];
     const box = k === 'stars' ? [PW, PH * .45, .2, 0, PH * .25, .2] : k === 'mist' ? [PW * 1.3, PH * .4, .5, 0, -PH * .1, .3] : [PW, PH, 1, 0, 0, .5];
@@ -1038,6 +1039,74 @@ KIT.plate = o => {
     fx.forEach(f => { f.material.uniforms.uTime.value = t; }); };
   return st;
 };
+
+/* Adegan HD: latar Blender 1080x1920 + peta kedalaman (paralaks 3D halus, 60 fps)
+   + lapisan aksi transparan yang digerakkan langsung di sini, bukan frame demi frame */
+KIT.hd = o => {
+  const base = `plates/${o.file}`, v = `?v=${o.v || STORY.v || 1}`;
+  const tex = load(base + '.jpg' + v), dep = load(base + '_d.png' + v);
+  [tex, dep].forEach(t => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0907);
+  const cam = new THREE.PerspectiveCamera(40, 1, .05, 100);
+  const uOff = {value: new THREE.Vector2()};
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {map: {value: tex}, dep: {value: dep}, uOff, alphaMap: {value: null}, uA: {value: 0}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D map, dep, alphaMap; uniform vec2 uOff; uniform float uA; varying vec2 vUv;
+      float par(vec2 u){ return clamp(pow(texture2D(dep, u).r, 2.2) * 3. - 1., -1., 2.); }
+      void main(){
+        vec2 u = vUv; float d = par(u);
+        u = vUv + uOff * d; d = par(u); u = vUv + uOff * d;   // dua langkah agar tepi objek tidak robek
+        vec3 c = texture2D(map, clamp(u, .001, .999)).rgb;
+        gl_FragColor = vec4(c, uA > .5 ? texture2D(alphaMap, vUv).g : 1.); }`
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat));
+  const L = (u, w) => V3((u[0] - .5) * PW, (.5 - u[1]) * PH, w || 0);
+  const lays = [];
+  fetch(base + '.json' + v).then(r => r.json()).then(m => m.aksi.forEach((a, i) => {
+    const t = load('plates/' + a.f + v); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    const w = (a.box[2] - a.box[0]) * PW, h = (a.box[3] - a.box[1]) * PH;
+    const mm = new THREE.ShaderMaterial({transparent: true, depthTest: false,
+      uniforms: {map: {value: t}, uO: {value: 0}, uW: {value: 1}, uD: {value: ['', 'tb', 'bt', 'lr', 'rl'].indexOf(a.d)}},
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform sampler2D map; uniform float uO, uW, uD; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(map, vUv);
+          float q = uD < .5 ? 0. : uD < 1.5 ? 1. - vUv.y : uD < 2.5 ? vUv.y : uD < 3.5 ? vUv.x : 1. - vUv.x;
+          float k = uD < .5 ? 1. : smoothstep(uW * 1.15, uW * 1.15 - .12, q);
+          gl_FragColor = vec4(c.rgb, c.a * uO * k); }`});
+    const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mm); me.renderOrder = 2 + i;
+    const g = new THREE.Group(); g.add(me); scene.add(g);
+    lays.push({a, g, mm, c: [(a.box[0] + a.box[2]) / 2, (a.box[1] + a.box[3]) / 2]});
+  }));
+  const fx = [];
+  (o.fx || []).forEach(k => { const [c, n, sz, rise, tw] = FX[k];
+    const box = k === 'stars' ? [PW, PH * .45, .2, 0, PH * .25, .2] : k === 'mist' ? [PW * 1.3, PH * .4, .5, 0, -PH * .1, .3] : [PW, PH, 1, 0, 0, .5];
+    const pt = particles(n, box, c, sz, {rise, twinkle: tw}); if (k === 'mist' || k === 'smoke') pt.material.uniforms.uOp.value = .25;
+    pt.renderOrder = 50; scene.add(pt); fx.push(pt); });
+  const st = {scene, cam, f: null, lt: 0};
+  st.update = (p, t) => {
+    const now = performance.now(), dt = Math.min(.1, (now - (st.lt || now)) / 1000); st.lt = now;
+    const tgt = seg(p, .1, .85); st.f = st.f === null ? tgt : st.f + (tgt - st.f) * (1 - Math.exp(-dt * 5));
+    const k = st.f, e = ease(cl(p));
+    // kamera 3D: bergerak pelan terus (napas) + mengikuti gulir
+    uOff.value.set(Math.sin(t * .31) * .006 + (e - .5) * .03, Math.cos(t * .23) * .004 + (e - .5) * .012);
+    const asp = ASP, th = Math.tan(THREE.MathUtils.degToRad(20));
+    const d = Math.min(PH / (2 * th), PW / (2 * th * Math.min(asp, WIDE))) * .97 * (1 - (.03 + e * .05));
+    const alpha = asp > WIDE ? FEATHER : null; mat.uniforms.alphaMap.value = alpha; mat.uniforms.uA.value = alpha ? 1 : 0; mat.transparent = !!alpha;
+    cam.aspect = asp; cam.updateProjectionMatrix(); cam.position.set(0, 0, d); cam.lookAt(0, 0, 0);
+    lays.forEach(l => {
+      const tr = l.a.tr, x = k * (tr.length - 1), i = Math.min(tr.length - 2, Math.floor(x)), f = x - i, A = tr[i], B = tr[i + 1];
+      const q = A.map((vv, j) => vv + (B[j] - vv) * f), z = clamp_(l.a.z * 3 - 1);
+      const vis = A[4] && B[4] ? 1 : A[4] || B[4] ? (A[4] ? 1 - f : f) : 0;
+      l.g.position.copy(L([l.c[0] + q[0] - uOff.value.x * z, l.c[1] + q[1] + uOff.value.y * z], .01));
+      l.g.rotation.z = -q[2]; const sc = Math.max(.001, A[4] && B[4] ? q[3] : (A[4] ? A[3] : B[3])); l.g.scale.set(sc, sc, 1);
+      l.mm.uniforms.uO.value = l.a.mode === 'wipe' ? 1 : vis; l.mm.uniforms.uW.value = l.a.mode === 'wipe' ? k : 1;
+    });
+    fx.forEach(f => { f.material.uniforms.uTime.value = t; });
+  };
+  return st;
+};
+const clamp_ = x => Math.max(-1, Math.min(2, x));
 
 /* bangun adegan cerita dari STORY.scenes */
 if (STORY.island && STORY.island.plate) CH.island = KIT.plate(Object.assign({file: 'island'}, STORY.island));
