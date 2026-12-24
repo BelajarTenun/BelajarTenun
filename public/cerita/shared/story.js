@@ -120,7 +120,7 @@ const FEATHER = (() => {
 function plateStage(file) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0907);
   const cam = new THREE.PerspectiveCamera(40, 1, .05, 100);
-  const tex = load(`../jodati/plates/${file}`); tex.minFilter = THREE.LinearFilter;
+  const tex = load(file.includes('/') ? file : `../jodati/plates/${file}`); tex.minFilter = THREE.LinearFilter;
   const mat = new THREE.MeshBasicMaterial({map: tex});
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat));
   const toLocal = a => a ? V3((a[0] - .5) * PW, (.5 - a[1]) * PH, 0) : V3(0, 0, 0);
@@ -1008,8 +1008,28 @@ KIT.prolog = o => {
   }};
 };
 
+/* latar render Blender + gerak kamera + partikel */
+const FX = {
+  dust: [0xffd8a0, 140, 1.4, .05, .4], embers: [0xff7a30, 160, 1.6, .6, .9], petals: [0xffc8d8, 140, 2.6, -.35, .3],
+  fireflies: [0xd8ff8a, 70, 1.8, .05, 1], bubbles: [0xd8f6ff, 120, 1.6, .45, .6], stars: [0xffffff, 160, 1, 0, 1],
+  gold: [0xf1cf6b, 120, 1.6, .12, .8], mist: [0xe8f0f0, 40, 9, .02, .2], spray: [0xffffff, 120, 1.3, .3, .5], smoke: [0xb0b0b0, 40, 8, .2, .1]};
+KIT.plate = o => {
+  const st = plateStage(`plates/${o.file}.jpg?v=${o.v || 1}`), fx = [];
+  (o.fx || []).forEach(k => { const [c, n, sz, rise, tw] = FX[k];
+    const box = k === 'stars' ? [PW, PH * .45, .2, 0, PH * .25, .2] : k === 'mist' ? [PW * 1.3, PH * .4, .5, 0, -PH * .1, .3] : [PW, PH, 1, 0, 0, .5];
+    const pt = particles(n, box, c, sz, {rise, twinkle: tw}); if (k === 'mist' || k === 'smoke') pt.material.uniforms.uOp.value = .25;
+    st.scene.add(pt); fx.push(pt); });
+  const [x0, x1] = o.panX || [0, 0], [y0, y1] = o.panY || [-.3, .3], push = o.push ?? .12;
+  st.update = (p, t) => { const k = ease(p); st.push = .02 + k * push; st.panX = lerp(x0, x1, k); st.panY = lerp(y0, y1, k); st.frame();
+    fx.forEach(f => { f.material.uniforms.uTime.value = t; }); };
+  return st;
+};
+
 /* bangun adegan cerita dari STORY.scenes */
-if (STORY.island && STORY.island.name) CH.island = KIT.prolog(STORY.island);
+if (STORY.island && STORY.island.plate) CH.island = KIT.plate(Object.assign({file: 'island'}, STORY.island));
+else if (STORY.island && STORY.island.name) CH.island = KIT.prolog(STORY.island);
+
+
 (STORY.scenes || []).forEach(s => { CH[s.id] = KIT[s.kit](s.o || {}); });
 
 /* ---------- Kain 3D: tirai antarbab ---------- */
