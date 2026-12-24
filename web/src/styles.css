@@ -163,7 +163,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 .landing-nav nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 36px); }
 .nav-text { color: rgba(255,255,255,.85); text-decoration: none; font-size: .9rem; }
 .nav-text:hover { color: #fff; }
-.nav-pill { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; font-size: .9rem; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 500;
+.nav-pill { display: inline-flex; align-items: center; white-space: nowrap; height: 38px; padding: 0 18px; font-size: .9rem; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 500;
   background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); transition: background .2s; }
 .nav-pill:hover { background: rgba(255,255,255,.2); }
 
@@ -200,6 +200,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 @media (max-width: 640px) {
   .landing-page { background-position: 80% center; background-attachment: scroll; }
   .nav-text { display: none; }
+  .landing-nav nav { gap: 8px; } .landing-nav .nav-pill { padding: 0 13px; font-size: .84rem; }
   .nav-pill { height: 36px; padding: 0 16px; }
   .landing-hero { justify-content: flex-start; padding-top: 12vh; }
   .partner { margin: 18px 0 30px; } .partner img { height: 34px; }

@@ -30,6 +30,7 @@ export default function Landing() {
       <header className="landing-nav">
         <Link to="/" className="landing-brand"><img src="/icon.svg" alt="" />BelajarTenun</Link>
         <nav>
+          <a href="/cerita/index.html" className="nav-pill">Cerita Tenun</a>
           {user
             ? <Link to={user.role === 'pemula' ? '/belajar' : '/'} className="nav-pill" onClick={(e) => { if (user.role !== 'pemula') { e.preventDefault(); location.href = config!.home!; } }}>
                 {user.name.split(' ')[0]}

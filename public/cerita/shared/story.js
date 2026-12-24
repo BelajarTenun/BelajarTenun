@@ -19,7 +19,7 @@ let W0 = innerWidth, H0 = innerHeight, ASP = W0 / H0;
 
 const SCN = window.STORY.scenes || [];
 const ORDER = ['open', 'island', ...SCN.map(s => s.id), 'motif', 'harmony', 'weave', 'end'];
-const LABEL = {open: 'Pembuka', island: 'Tidore', motif: 'Motif', harmony: location.pathname.includes('toadore') ? 'Di Pola' : 'Di Kain', weave: 'Menenun', end: 'Penutup'};
+const LABEL = {open: 'Pembuka', island: (window.STORY.island && window.STORY.island.label) || 'Tidore', motif: 'Motif', harmony: location.pathname.includes('toadore') ? 'Di Pola' : 'Di Kain', weave: 'Menenun', end: 'Penutup'};
 SCN.forEach(s => LABEL[s.id] = s.label);
 const N = ORDER.length, PER = 2.6, T = .2;
 $('track').style.height = (N * PER * 100) + 'vh';
@@ -660,7 +660,6 @@ KIT.tree = o => {
   const {scene, cam} = stage('#2a2240', '#e8a868'); scene.fog = new THREE.Fog('#c98a60', 12, 40);
   scene.add(new THREE.HemisphereLight(0xffe0b0, 0x302018, 1)); const dl = new THREE.DirectionalLight(0xffd0a0, .8); dl.position.set(3, 5, 4); scene.add(dl);
   const ground = volcano(14, 1.2, '#2a1c14'); ground.position.set(0, -2.6, -1); scene.add(ground);
-  const hill = volcano(16, 5, '#6a4a48'); hill.position.set(-6, -2.6, -20); scene.add(hill);
   const bark = new THREE.MeshStandardMaterial({color: 0x4a3020, roughness: .9});
   const parts = [], tips = []; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const grow = (pos, dir, len, rad, depth, t0) => {
@@ -915,7 +914,102 @@ KIT.petals = o => {
   }};
 };
 
+/* bab pembuka per motif: ilustrasi garis yang digambar dari isi PDF tiap kain */
+const R_ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+const WAV = (x0, x1, y, a, n, ph = 0) => Array.from({length: 61}, (_, i) => { const x = lerp(x0, x1, i / 60); return [x, y + Math.sin(i / 60 * n * Math.PI * 2 + ph) * a]; });
+const ELP = (rx, ry, cx, cy, n = 36) => circle(1, n).map(([x, y]) => [cx + x * rx, cy + y * ry]);
+const ship = (x, y, s) => [tf([[-1, .3], [-.8, -.2], [.8, -.2], [1.1, .35], [-1, .3]], {s, x, y})]
+  .concat([-.45, .1, .6].flatMap((m, i) => { const h = [1.1, 1.4, 1][i]; return [tf([[m, .25], [m, .25 + h]], {s, x, y}), tf(R_(m - .22, .45, m + .22, .45 + h * .35), {s, x, y}), tf(R_(m - .17, .55 + h * .4, m + .17, .55 + h * .65), {s, x, y})]; }));
+const plane = (x, y, s) => [tf([[-1, 0], [.9, .05], [1, .15], [-.9, .12], [-1, 0]], {s, x, y}), tf([[-.1, .08], [.25, .9], [.4, .9], [.25, .08]], {s, x, y}), tf([[-.1, .06], [.25, -.75], [.4, -.75], [.25, .06]], {s, x, y}), tf([[-.85, .1], [-1, .45], [-.9, .45], [-.7, .1]], {s, x, y})];
+const house = (x, y, w, h) => [R_(x - w / 2, y, x + w / 2, y + h), [[x - w / 2 - .15, y + h], [x, y + h + w * .55], [x + w / 2 + .15, y + h]], R_(x - w * .12, y, x + w * .12, y + h * .6)];
+const PROLOG = {
+  barakati: () => [
+    {p: [R_(-1.5, -1.2, 1.5, 1.9)]},
+    {p: Array.from({length: 7}, (_, i) => [[-1.5 + i * .5, -1.2], [-1.5 + i * .5 + 1.55, 1.9].map((v, k) => k ? Math.min(v, 1.9) : Math.min(v, 1.5))]).concat(Array.from({length: 7}, (_, i) => [[1.5 - i * .5, -1.2], [1.5 - i * .5 - 1.55, 1.9].map((v, k) => k ? v : Math.max(v, -1.5))])), w: .03, at: [.25, .6]},
+    {p: [ELP(1.6, .22, 0, -1.35), ELP(.22, .22, -1.6, -1.35), ELP(.22, .22, 1.6, -1.35)], at: [.1, .3]},
+  ],
+  borero: () => [
+    {p: [R_(-1.5, -1, 1.5, 1.4)], at: [0, .25]},
+    {p: [ELP(.18, 1.35, -1.65, .2), ELP(.18, 1.35, 1.65, .2)], at: [0, .2]},
+    {p: SHAPES.glyphs.map(g => tf(g, {s: .38, y: .5, x: -.15})).concat(SHAPES.glyphs.map(g => tf(g, {s: .3, y: -.4, x: -.2}))), w: .05, at: [.25, .6]},
+    {p: [0, 1, 2].map(i => circle(.4 + i * .3, 16, -2.2, 2.1, -1, -.3)), w: .04, at: [.55, .75]},
+  ],
+  'bunga-nenek-jaenab': () => [
+    {p: [R_(-1.4, -2, 1.4, -.7), [[-1.4, -.7], [-1.7, .1], [1.1, .1], [1.4, -.7]], [[-1.4, -1.35], [1.4, -1.35]], R_(-.15, -1.5, .15, -1.2)], at: [0, .3]},
+    {p: SHAPES.flower8.map(g => tf(g, {s: .8, y: 1.05})), at: [.3, .65]},
+  ],
+  'burung-bidadari': () => [
+    {p: [-2, -1.1, .2, 1.4, 2.2].flatMap((x, i) => [[[x, -2.2], [x + .05, 2.2]], [[x, .2 + i * .2], [x + (i % 2 ? .7 : -.7), .9 + i * .1]], [[x, -.6], [x + (i % 2 ? -.5 : .5), -.1]]]), w: .05, at: [0, .35]},
+    {p: [[[-.3, -1.4], [-.1, -.4], [.2, .5], [.6, 1.3], [.9, 1.8]]].concat(Array.from({length: 12}, (_, i) => { const k = i / 12, x = lerp(-.25, .85, k), y = lerp(-1.3, 1.7, k); return [[x, y], [x - .45 + k * .2, y + .2]]; }))
+      .concat(Array.from({length: 12}, (_, i) => { const k = i / 12, x = lerp(-.25, .85, k), y = lerp(-1.3, 1.7, k); return [[x, y], [x + .35, y - .25 + k * .1]]; })), w: .04, at: [.35, .75], color: 0xbff0ff},
+  ],
+  'gamode-mabunga': () => [
+    {p: SHAPES.clove.map(g => tf(g, {s: 1.5, x: -1.2, y: -.2})), at: [0, .35]},
+    {p: [[[1.2, -2], [1.2, 1.4]], [[.8, -2], [1.6, -2]], [[.2, 1.2], [2.2, 1.4]], [[.3, 1.2], [.1, .4], [.5, .4], [.3, 1.2]], [[2.1, 1.4], [1.9, .6], [2.3, .6], [2.1, 1.4]]], at: [.35, .65]},
+    {p: [circle(.1, 10, .2, .5), circle(.1, 10, .35, .5), circle(.12, 10, 2.1, .7)], at: [.65, .8]},
+  ],
+  'jou-kota': () => [
+    {p: [R_(-1.8, -2, 1.8, -1.6), R_(-1.5, -1.6, 1.5, -.2), [[-1.9, -.2], [0, .6], [1.9, -.2]], [[-1.4, .4], [0, 1.1], [1.4, .4]], [[-.9, .95], [0, 1.6], [.9, .95]], [[0, 1.6], [0, 2.3]], R_(0, 2, .5, 2.3)], at: [0, .5]},
+    {p: [-1, -.4, .4, 1].map(x => R_(x - .15, -1.6, x + .15, -.7)), w: .04, at: [.5, .75]},
+  ],
+  mahkota: () => [
+    {p: [WAV(-2.6, 2.6, -1, .06, 6), WAV(-2.6, 2.6, -1.4, .05, 7, 1)], w: .04, at: [0, .2]},
+    {p: [circle(.5, 30, 1.6, 1.4)], at: [.1, .3]},
+    {p: ship(-1.1, -.9, .55).concat(ship(.4, -.95, .42)), at: [.25, .75]},
+  ],
+  marasante: () => [
+    {p: [0, 1, 2, 3].map(i => WAV(-2.6, 2.6, -1.9 + i * .35, .12, 4 + i, i)), w: .05, at: [0, .3]},
+    {p: [[[-2, -.3], [-1.6, -.7], [1.6, -.7], [2, -.3], [-2, -.3]], [[0, -.5], [0, 1.6]], [[0, 1.5], [1.1, -.35]]].concat(Array.from({length: 9}, (_, i) => [[-1.5 + i * .37, -.6], [-1.8 + i * .37, -1.3]])), at: [.3, .75], color: 0xff8a5a},
+  ],
+  marimoi: () => [
+    {p: [[-.55, .55], [.55, .55], [-.55, -.55], [.55, -.55]].map(([x, y]) => circle(.8, 40, x, y)), at: [0, .6]},
+    {p: [tf([[0, .35], [.1, .1], [.35, 0], [.1, -.1], [0, -.35], [-.1, -.1], [-.35, 0], [-.1, .1], [0, .35]], {})], at: [.6, .75]},
+  ],
+  pala: () => [
+    {p: [0, 1, 2].map(i => WAV(-2.6, 2.6, -.3 - i * .6, .08, 3, i)), w: .04, at: [0, .25]},
+    {p: [[[0, -.2], [0, -1.2], [-.6, -1.9]], [[0, -1], [.5, -1.6], [.9, -2]], [[0, -1.4], [-.2, -2.2]], [[-.3, -.8], [-1, -1.3]]], w: .04, at: [.25, .5]},
+    {p: SHAPES.nutmeg.map(g => tf(g, {s: .8, y: .55})), at: [.5, .8], color: 0xa8e08a},
+  ],
+  'pedang-tidore': () => [
+    {p: [[[0, 1.6], [0, -1.4]], [[-.6, 1], [.6, 1]], circle(.22, 20, 0, 1.85), [[-1.2, -.6], [-1.1, -1.1], [-.6, -1.5], [0, -1.6], [.6, -1.5], [1.1, -1.1], [1.2, -.6]], [[-1.35, -.4], [-1.2, -.6], [-1, -.45]], [[1.35, -.4], [1.2, -.6], [1, -.45]]], at: [0, .55]},
+    {p: [WAV(-2.6, 2.6, -2, .1, 5), WAV(-2.6, 2.6, -2.3, .08, 6, 2)], w: .04, at: [.5, .75]},
+  ],
+  'peta-indonesia': () => [
+    {p: [[[-1.6, -2.2], [-1.6, 2]], circle(.1, 10, -1.6, 2.08)], at: [0, .25], color: 0xe8e0d0},
+    {p: Array.from({length: 7}, (_, i) => WAV(-1.6, 1.8, 1.8 - i * .14, .12, 1.3, -i * .1)), w: .07, at: [.25, .6], color: 0xe2453a},
+    {p: Array.from({length: 7}, (_, i) => WAV(-1.6, 1.8, .82 - i * .14, .12, 1.3, -i * .1)), w: .07, at: [.4, .75], color: 0xf3ead8},
+  ],
+  sakura: () => [
+    {p: plane(-1.2, 1.6, .55).concat(plane(.6, 1.9, .4), plane(1.7, 1.2, .3)), at: [0, .45], color: 0xc8d0dc},
+    {p: [[-1.2, .9], [.6, 1.4], [1.7, .8]].map(([x, y]) => Array.from({length: 8}, (_, i) => [x - i * .05, y - i * .3])), w: .03, at: [.45, .65], color: 0xc8d0dc},
+    {p: [WAV(-2.6, 2.6, -1.7, .06, 6)], w: .04, at: [.55, .75], color: 0xc8d0dc},
+  ],
+  toadore: () => [
+    {p: Array.from({length: 11}, (_, i) => { const k = i / 10, x = lerp(-2.2, .9, k) + (i % 2 ? .12 : -.12), y = lerp(-2.1, -.4, k) + Math.sin(k * 3) * .4; return ELP(.07, .12, x, y, 12); }), at: [0, .55]},
+    {p: house(1.6, -.6, 1, .8), at: [.55, .8]},
+  ],
+  tobaru: () => [
+    {p: [R_(-1.6, -.4, 1.6, .7), [[-2, .7], [-1.2, 2], [1.2, 2], [2, .7]], [[-1.2, 2], [-1.5, 2.3]], [[1.2, 2], [1.5, 2.3]]].concat([-1.4, -.5, .5, 1.4].map(x => [[x, -.4], [x, -2]])), at: [0, .55]},
+    {p: [[[-.3, -.4], [-.7, -2]], [[.1, -.4], [-.3, -2]]].concat(Array.from({length: 5}, (_, i) => { const k = (i + 1) / 6; return [[lerp(-.3, -.7, k), lerp(-.4, -2, k)], [lerp(.1, -.3, k), lerp(-.4, -2, k)]]; })), w: .04, at: [.55, .8]},
+  ],
+};
+KIT.prolog = o => {
+  const {scene, cam} = stage(o.sky?.[0] || '#14100c', o.sky?.[1] || '#2a1e14');
+  const col = new THREE.Color(o.color || TH.accent).getHex();
+  const L = (PROLOG[o.name] || (() => []))().map(l => { const g = drawLines(l.p, l.w || .06, l.color || col); g.userData.at = l.at || [0, .6]; scene.add(g); return g; });
+  const halo = glowSprite(7, col, 0); halo.position.z = -1; scene.add(halo);
+  const dust = particles(120, [8, 8, 3], col, 1.4, {rise: o.fall ? -.25 : .06}); dust.material.uniforms.uOp.value = .5; scene.add(dust);
+  const lab = o.text ? textMesh(o.text, .36) : null; if (lab) { lab.position.set(0, -2.75, 0); scene.add(lab); }
+  return {scene, cam, update(p, t) {
+    L.forEach(g => g.userData.set(ease(seg(p, g.userData.at[0] * .8 + .02, g.userData.at[1] * .8 + .02))));
+    halo.material.opacity = seg(p, .5, .7) * .3; dust.material.uniforms.uTime.value = t;
+    if (lab) fade(lab, seg(p, .55, .7));
+    fitCam(cam, 5.6, 6.4, 0, -.2); cam.position.x += Math.sin(t * .3) * .04;
+  }};
+};
+
 /* bangun adegan cerita dari STORY.scenes */
+if (STORY.island && STORY.island.name) CH.island = KIT.prolog(STORY.island);
 (STORY.scenes || []).forEach(s => { CH[s.id] = KIT[s.kit](s.o || {}); });
 
 /* ---------- Kain 3D: tirai antarbab ---------- */
