@@ -38,7 +38,7 @@
 <script>
 {
 const M = [
-  ['jodati', 'Jodati', 'Harmoni dan ketahanan budaya', 'jodati/img/jodati.jpg'],
+  ['jodati', 'Jodati', 'Ketulusan hati', 'jodati/img/kain-gambar.jpg'],
   ['barakati', 'Barakati', 'Diberkati, warisan Sultan Nuku'],
   ['marasante', 'Marasante', 'Keberanian: gelombang dan api'],
   ['tobaru', 'Tobaru', 'Rantai persaudaraan'],
@@ -55,7 +55,7 @@ const M = [
   ['sakura', 'Sakura', 'Morotai, persahabatan dengan Jepang'],
   ['bunga-nenek-jaenab', 'Bunga Nenek Jaenab', 'Bunga dari kain tua leluhur'],
 ];
-const SOON = new Set(['barakati', 'marasante', 'tobaru', 'borero', 'burung-bidadari', 'marimoi', 'pala']);
+const SOON = new Set(['borero', 'burung-bidadari']);
 const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 document.getElementById('grid').innerHTML = M.map(([slug, name, line, img]) =>
   `<a class="card" href="${slug}/index.html"><div class="pic" style="background-image:url('${img || slug + '/kain.jpg'}')">` +

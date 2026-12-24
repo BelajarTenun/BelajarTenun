@@ -470,7 +470,7 @@ const cloth = (() => {
     tex.needsUpdate = true; tickLoad();
   };
   im.onerror = tickLoad;
-  im.src = 'img/jodati.jpg';
+  im.src = 'img/kain-gambar.jpg';
   const uni = {uTex: {value: tex}, uRoll: {value: 0}, uTime: {value: 0}, uWind: {value: .3}, uR: {value: .14}};
   const mat = new THREE.ShaderMaterial({uniforms: uni, side: THREE.DoubleSide,
     vertexShader: `uniform float uRoll,uTime,uWind,uR; varying vec2 vUv; varying float vShade;
