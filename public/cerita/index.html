@@ -30,10 +30,20 @@
   .kain-meta b{font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--s900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kain-meta span{font-size:13px;color:var(--s500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (prefers-reduced-motion:reduce){.kain-card,.kain-photo{transition:none}.kain-card:hover,.kain-card:hover .kain-photo{transform:none}}
+  .nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(5vw,18px) 12px;background:color-mix(in srgb,var(--paper) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--s900);text-decoration:none;font:1.25rem "Times New Roman",Times,serif;letter-spacing:-.01em}
+  .brand img{width:28px;height:28px;border-radius:8px}
+  .nav nav{display:flex;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:500;color:var(--s900);text-decoration:none;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+  .pill:hover{border-color:var(--line-strong)}
+  .pill.on{background:var(--brand);color:var(--paper);border-color:var(--brand)}
+  @media (max-width:420px){.brand span{display:none}.pill{padding:0 12px;font-size:13px}}
   footer{text-align:center;color:var(--s500);font-size:13px;padding:0 18px 40px}
 </style>
 </head>
 <body>
+<div class="nav"><a class="brand" href="/"><img src="/icon.svg" alt=""><span>BelajarTenun</span></a>
+  <nav><a class="pill" href="/">Beranda</a><a class="pill on" href="/cerita/index.html" aria-current="page">Cerita Tenun</a><a class="pill" id="akun" href="/masuk">Masuk</a></nav></div>
 <header>
   <div class="logos"><img src="jodati/img/logo-putadino.png" alt="Puta Dino Kayangan"><span>×</span><picture><source srcset="jodati/img/logo-belajartenun.svg" media="(prefers-color-scheme: dark)"><img src="logo-belajartenun-terang.svg" alt="BelajarTenun"></picture></div>
   <h1>Cerita motif tenun Tidore</h1>
@@ -67,6 +77,8 @@ document.getElementById('grid').innerHTML = M.map(([slug, name, line, img]) =>
   `<span class="kain-status">${slug === 'jodati' ? 'Cerita utama' : 'Cerita 3D'}</span></span>` +
   `<span class="kain-meta"><b>${esc(name)}</b><span>${esc(line)}</span></span></a></li>`).join('');
 }
+fetch('/api/config').then(r => r.json()).then(c => { const u = c.user, a = document.getElementById('akun'); if (!u) return;
+  a.textContent = u.name.split(' ')[0]; a.href = u.role === 'pemula' ? '/belajar' : (c.home || '/'); }).catch(() => {});
 </script>
 </body>
 </html>

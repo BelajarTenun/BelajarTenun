@@ -1222,3 +1222,6 @@ if (!reduce && window.Lenis) {
 }
 requestAnimationFrame(frame);
 }
+;(function(){var a=document.createElement('a');a.href='../index.html';a.textContent='\u2190 Semua cerita';a.setAttribute('aria-label','Kembali ke daftar cerita tenun');
+a.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:50;padding:7px 13px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)';
+document.body.appendChild(a);})();
