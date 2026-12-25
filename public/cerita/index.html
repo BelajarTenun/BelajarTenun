@@ -4,36 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cerita Motif Tenun Tidore · Puta Dino Kayangan</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Montserrat:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
-  :root{--bg:#0f0c09;--ink:#f3ead8;--mute:#b9ab94;--gold:#e2b04a}
+  /* kartu kain disamakan dengan kartu kain di dashboard BelajarTenun */
+  :root{--paper:#fcf9f2;--paper-alt:#f6f3ec;--surface:#fff;--s500:#64748b;--s900:#0f172a;--line:rgba(15,23,42,.10);--line-strong:rgba(15,23,42,.25);--brand:#0f172a;
+    --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  @media (prefers-color-scheme:dark){:root{--paper:#191919;--paper-alt:#202020;--surface:#232323;--s500:#9a9a9a;--s900:#f5f5f5;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.18);--brand:#f5f5f5}}
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-  body{background:var(--bg);color:var(--ink);font:17px/1.55 "Fraunces",Georgia,serif}
-  header{padding:clamp(28px,6vw,64px) max(5vw,18px) 18px;text-align:center}
-  .logos{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px}
-  .logos img:first-child{height:46px}.logos img:last-child{height:26px}
-  .logos span{font:500 16px "Montserrat",sans-serif;color:var(--gold)}
-  h1{font:800 clamp(30px,7vw,52px)/1.05 "Montserrat",sans-serif;color:var(--gold);text-wrap:balance}
-  header p{max-width:560px;margin:14px auto 0;color:var(--mute)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;padding:22px max(5vw,18px) 60px;max-width:1240px;margin:0 auto}
-  a.card{display:block;color:inherit;text-decoration:none;border-radius:14px;overflow:hidden;background:#1a1510;border:1px solid #2e261c;transition:transform .25s,border-color .25s}
-  a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--gold);outline:none}
-  .pic{aspect-ratio:3/4;background:#221b14 center/cover no-repeat;position:relative}
-  .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0009)}
-  .tag{position:absolute;left:10px;top:10px;z-index:1;font:800 11px "Montserrat",sans-serif;background:#000a;color:var(--ink);padding:5px 9px;border-radius:20px}
-  .body{padding:14px 16px 16px}
-  .body b{display:block;font:800 18px/1.2 "Montserrat",sans-serif;color:var(--gold)}
-  .body span{display:block;margin-top:6px;font-size:15px;color:var(--mute)}
-  footer{text-align:center;color:var(--mute);font:13px "Montserrat",sans-serif;padding:0 18px 40px}
+  body{background:var(--paper);color:var(--s900);font:15px/1.55 var(--font)}
+  header{padding:clamp(28px,6vw,56px) max(5vw,18px) 8px;max-width:1240px;margin:0 auto}
+  .logos{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .logos>img{height:42px;filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}.logos picture img{height:24px;display:block}
+  .logos span{color:var(--s500)}
+  h1{font:700 clamp(26px,5vw,36px)/1.15 var(--font);letter-spacing:-.02em;text-wrap:balance}
+  header p{max-width:600px;margin-top:10px;color:var(--s500)}
+  .kain-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px;padding:24px max(5vw,18px) 60px;max-width:1240px;margin:0 auto}
+  .kain-card{display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+  .kain-card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:0 1px 2px rgba(15,23,42,.05),0 12px 28px rgba(15,23,42,.08)}
+  .kain-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  .kain-frame{position:relative;display:block;aspect-ratio:5/3.4;overflow:hidden;background:var(--paper-alt);border-bottom:1px solid var(--line)}
+  .kain-photo{position:absolute;left:12%;right:12%;top:16%;bottom:-8%;border-radius:10px;background-color:#efe9dc;background-size:cover;background-position:center;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.18);transition:transform .3s ease}
+  .kain-card:hover .kain-photo{transform:translateY(-4px)}
+  .kain-status{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.92);color:#0f172a;backdrop-filter:blur(6px)}
+  .kain-meta{display:flex;flex-direction:column;gap:2px;padding:14px 16px 16px}
+  .kain-meta b{font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--s900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kain-meta span{font-size:13px;color:var(--s500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){.kain-card,.kain-photo{transition:none}.kain-card:hover,.kain-card:hover .kain-photo{transform:none}}
+  footer{text-align:center;color:var(--s500);font-size:13px;padding:0 18px 40px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logos"><img src="jodati/img/logo-putadino.png" alt="Puta Dino Kayangan"><span>×</span><img src="jodati/img/logo-belajartenun.svg" alt="BelajarTenun"></div>
+  <div class="logos"><img src="jodati/img/logo-putadino.png" alt="Puta Dino Kayangan"><span>×</span><picture><source srcset="jodati/img/logo-belajartenun.svg" media="(prefers-color-scheme: dark)"><img src="logo-belajartenun-terang.svg" alt="BelajarTenun"></picture></div>
   <h1>Cerita motif tenun Tidore</h1>
   <p>Setiap kain Puta Dino Kayangan punya kisahnya sendiri. Pilih motif, lalu geser pelan-pelan untuk membuka ceritanya.</p>
 </header>
-<main class="grid" id="grid"></main>
+<main><ul class="kain-grid" id="grid"></ul></main>
 <footer>Puta Dino Kayangan × BelajarTenun</footer>
 <script>
 {
@@ -55,12 +61,11 @@ const M = [
   ['sakura', 'Sakura', 'Morotai, persahabatan dengan Jepang'],
   ['bunga-nenek-jaenab', 'Bunga Nenek Jaenab', 'Bunga dari kain tua leluhur'],
 ];
-const SOON = new Set();
 const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 document.getElementById('grid').innerHTML = M.map(([slug, name, line, img]) =>
-  `<a class="card" href="${slug}/index.html"><div class="pic" style="background-image:url('${img || slug + '/kain.jpg'}')">` +
-  (SOON.has(slug) ? '<span class="tag">Foto kain menyusul</span>' : '') +
-  `</div><div class="body"><b>${esc(name)}</b><span>${esc(line)}</span></div></a>`).join('');
+  `<li><a class="kain-card" href="${slug}/index.html"><span class="kain-frame"><span class="kain-photo" role="img" aria-label="Kain ${esc(name)}" style="background-image:url('${img || slug + '/kain.jpg'}')"></span>` +
+  `<span class="kain-status">${slug === 'jodati' ? 'Cerita utama' : 'Cerita 3D'}</span></span>` +
+  `<span class="kain-meta"><b>${esc(name)}</b><span>${esc(line)}</span></span></a></li>`).join('');
 }
 </script>
 </body>
